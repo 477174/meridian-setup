@@ -125,7 +125,7 @@ Note: once the Meridian wrapper is installed at `~/bin/opencode`, you want
 ## 8. Run the installer
 
 ```bash
-git clone <your-fork-url> meridian-setup
+git clone https://github.com/RobertWsp/meridian-setup.git
 cd meridian-setup
 ./install.sh
 ```

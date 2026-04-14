@@ -53,7 +53,7 @@ This repo bundles:
 ## Install
 
 ```bash
-git clone <your-fork-url> meridian-setup
+git clone https://github.com/RobertWsp/meridian-setup.git
 cd meridian-setup
 ./install.sh
 ```
