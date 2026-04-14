@@ -124,6 +124,16 @@ stage_prereqs() {
     fi
   else
     log_ok "claude CLI $(claude --version 2>/dev/null | head -1 || echo present)"
+
+    # Verify minimum version for --thinking support (required by agent SDK)
+    local claude_ver
+    claude_ver="$(claude --version 2>/dev/null | grep -oP '[\d.]+' | head -1)"
+    if [[ -n "$claude_ver" ]] && [[ "$(printf '%s\n' "2.1.107" "$claude_ver" | sort -V | head -1)" != "2.1.107" ]]; then
+      log_warn "claude CLI v${claude_ver} is too old (need >= 2.1.107 for --thinking)"
+      log_info "upgrading: npm update -g @anthropic-ai/claude-code"
+      run npm update -g @anthropic-ai/claude-code
+      log_ok "claude CLI upgraded to $(claude --version 2>/dev/null | head -1 || echo unknown)"
+    fi
   fi
 
   if [[ ! -r "${CLAUDE_DIR}/.credentials.json" ]]; then
@@ -209,7 +219,7 @@ stage_install_meridian() {
 stage_keys_and_configs() {
   log_step "Generating API key and writing configs"
 
-  run mkdir -p "$CONFIG_DIR" "$DATA_DIR" "${HOME}/.config/opencode"
+  run mkdir -p "$CONFIG_DIR" "$DATA_DIR" "${HOME}/.config/opencode" "${HOME}/.cache/meridian"
 
   # --- API key (256-bit hex) ---
   if [[ -s "$KEY_FILE" ]]; then
@@ -265,6 +275,29 @@ stage_systemd() {
   export TPL_NODE_BIN="$NODE_BIN"
   export TPL_MERIDIAN_CLI="$MERIDIAN_CLI"
   export TPL_MERIDIAN_PORT="$MERIDIAN_PORT"
+  export TPL_NODE_BIN_DIR="$(dirname "$NODE_BIN")"
+
+  # WSL2 can't handle full systemd sandboxing — use relaxed hardening
+  if is_wsl; then
+    export TPL_HARDENING="# WSL2: relaxed — full sandboxing causes namespace/mount failures
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6"
+  else
+    export TPL_HARDENING="NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.claude %h/.config/meridian %h/.local/share/meridian %h/.config/opencode %h/.cache/meridian
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6"
+  fi
 
   local unit="${SYSTEMD_DIR}/meridian.service"
   if [[ $DRY_RUN -eq 0 ]]; then

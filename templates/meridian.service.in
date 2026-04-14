@@ -13,6 +13,7 @@ TimeoutStopSec=10
 # --- Loopback bind + mandatory auth ---
 Environment=MERIDIAN_HOST=127.0.0.1
 Environment=MERIDIAN_PORT={{MERIDIAN_PORT}}
+Environment=PATH={{NODE_BIN_DIR}}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # HTTP keep-alive. 0 = connections drop immediately → "Unable to connect"
 # on the second request. 600s keeps long OpenCode sessions warm.
@@ -46,20 +47,7 @@ StandardError=append:%h/.local/share/meridian/meridian.log
 SyslogIdentifier=meridian
 
 # --- Security hardening ---
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=%h/.claude %h/.config/meridian %h/.local/share/meridian %h/.config/opencode %h/.cache/meridian
-ProtectKernelTunables=true
-ProtectKernelModules=true
-ProtectControlGroups=true
-RestrictNamespaces=true
-RestrictRealtime=true
-LockPersonality=true
-MemoryDenyWriteExecute=false
-SystemCallArchitectures=native
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+{{HARDENING}}
 
 [Install]
 WantedBy=default.target
