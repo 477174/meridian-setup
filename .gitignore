@@ -1,0 +1,15 @@
+# Never commit generated secrets
+*.env
+meridian-api-key.txt
+*.key
+
+# OS / editor junk
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Local dev artifacts
+node_modules/
+dist/
+*.log

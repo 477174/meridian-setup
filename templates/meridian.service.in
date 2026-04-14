@@ -1,0 +1,65 @@
+[Unit]
+Description=Meridian — Claude Max bridge for OpenCode
+Documentation=https://github.com/rynfar/meridian
+After=network.target graphical-session.target
+
+[Service]
+Type=simple
+ExecStart={{NODE_BIN}} {{MERIDIAN_CLI}}
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+
+# --- Loopback bind + mandatory auth ---
+Environment=MERIDIAN_HOST=127.0.0.1
+Environment=MERIDIAN_PORT={{MERIDIAN_PORT}}
+
+# HTTP keep-alive. 0 = connections drop immediately → "Unable to connect"
+# on the second request. 600s keeps long OpenCode sessions warm.
+Environment=MERIDIAN_IDLE_TIMEOUT_SECONDS=600
+
+# Passthrough mode: forward tool calls back to the client (OpenCode) for
+# execution. "internal" mode breaks the OpenCode TUI because tool blocks
+# leak as raw stream-json text instead of proper API blocks.
+Environment=MERIDIAN_PASSTHROUGH=1
+
+Environment=MERIDIAN_MAX_CONCURRENT=10
+Environment=MERIDIAN_MAX_SESSIONS=1000
+Environment=MERIDIAN_MAX_STORED_SESSIONS=10000
+Environment=MERIDIAN_DEFAULT_AGENT=opencode
+
+Environment=MERIDIAN_TELEMETRY_PERSIST=1
+Environment=MERIDIAN_TELEMETRY_SIZE=5000
+Environment=MERIDIAN_TELEMETRY_RETENTION_DAYS=14
+
+# Sonnet 200k (avoid Extra Usage billing on Max); Opus 1M is free on Max.
+Environment=MERIDIAN_SONNET_MODEL=sonnet
+
+# 0 = register all tools eagerly, no MCP wrapper / prefix stripping.
+Environment=MERIDIAN_DEFER_TOOL_THRESHOLD=0
+
+EnvironmentFile=%h/.config/meridian.env
+
+# --- Logging ---
+StandardOutput=append:%h/.local/share/meridian/meridian.log
+StandardError=append:%h/.local/share/meridian/meridian.log
+SyslogIdentifier=meridian
+
+# --- Security hardening ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.claude %h/.config/meridian %h/.local/share/meridian %h/.config/opencode %h/.cache/meridian
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

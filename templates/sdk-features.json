@@ -1,0 +1,22 @@
+{
+  "opencode": {
+    "claudeCodePrompt": false,
+    "clientPrompt": true,
+    "claudeMd": "off",
+    "memory": false,
+    "autoDream": false,
+    "thinking": "adaptive",
+    "thinkingPassthrough": false,
+    "sharedMemory": false
+  },
+  "passthrough": {
+    "claudeCodePrompt": false,
+    "clientPrompt": true,
+    "claudeMd": "off",
+    "memory": false,
+    "autoDream": false,
+    "thinking": "adaptive",
+    "thinkingPassthrough": false,
+    "sharedMemory": false
+  }
+}
